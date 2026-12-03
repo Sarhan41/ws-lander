@@ -83,8 +83,15 @@
   function mounted(el) {
     return el.hasAttribute('data-src') || !!el.querySelector('video, [id^="vidalytics_embed_"]') || !el.hasAttribute('data-vsl');
   }
+  // Only the 3 VSLs keep a Vidalytics rescue (4 Dec 2026: Vidalytics moves to the Free plan,
+  // which stores 3 videos). The testimonial videos are gone from Vidalytics after that, so a
+  // testimonial Vidonomics can't fill stays empty instead of loading a dead Vidalytics player.
+  var RESCUE = { 'jkiol1FheozZ11he': 1, 'NczvERplPrJObEGH': 1, 'N5IvZSsvawgrOW37': 1 };
   function rescueEmpty() {
-    spots().forEach(function (el) { if (!mounted(el)) vidalytics(el, embedFor(el)); });
+    spots().forEach(function (el) {
+      var embed = embedFor(el);
+      if (!mounted(el) && RESCUE[embed]) vidalytics(el, embed);
+    });
   }
 
   spots().forEach(function (el) {
